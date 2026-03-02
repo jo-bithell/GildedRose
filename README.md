@@ -11,7 +11,7 @@ dotnet build GildedRose.sln -c Debug
 
 ## Run the Gilded Rose program
 
-Open in your favourite IDE (Visual Studio recommended) and set the `GildedRose.Console` project as the startup project.
+Open in your favourite IDE (Visual Studio recommended) and set the `GildedRose` project as the startup project.
 Then run the program to see the output.
 
 ## Run all the unit tests
