@@ -22,8 +22,6 @@ dotnet test
 
 ## Thoughts on test
 
-- It's not stated in the rules whether special items such as Aged Brie can be "Conjured", so I've assumed they can't.
-- I considered passing-in all items and their rules into GildedRoseService so it doesn't store any hard coded rule data. This made the tests difficult to map to the requirements, so I decided against it in this case. Ideally GildedRoseService has no reference to specific items or their rules, and the tests exhaust all possible rule configurations.
+- I've implemented this such that rules are de-normalized and can be considered independently from items. I chose this over creating classes which inherit from Item to allow for a future scenario where there are far more special items and rules need to be reusable across them. This also allows for multiple rules to stack and interact, though some further adjustments would be needed to meet full functionality in that regard.
 - Ideally the items and their rules are stored in a database and configuration is stored in a config file. For the sake of this exercise I've hardcoded them.
-- The biggest challenge was decomposing the rules into smaller units. This resulted in adding quite a few enums which bloated the implementation.
-- There's no mention of making the app more user-friendly, ideally there would be a UI to display the items and their quality, an API to update the items, and a database to store the items and their rules. For the sake of this exercise I've kept it simple.
+- It's not stated in the rules whether special items such as Aged Brie can be "Conjured", so I've assumed they can't.
