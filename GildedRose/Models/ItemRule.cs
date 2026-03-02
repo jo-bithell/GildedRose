@@ -15,13 +15,13 @@ namespace GildedRoseKata.Models
             GrowthFunction = growthFunction;
             CalculationType = calculationType;
             GrowthFunctionLevel = growthFunctionLevel;
-            ValueType = valueType;
+            RuleType = valueType;
         }
 
         public Func<int, bool> ApplicabilityFunction;
         public Func<int, int> GrowthFunction;
         public CalculationType CalculationType;
         public GrowthFunctionLevel GrowthFunctionLevel;
-        public RuleType ValueType;
+        public RuleType RuleType;
     }
 }

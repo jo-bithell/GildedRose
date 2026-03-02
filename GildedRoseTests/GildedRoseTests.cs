@@ -1,9 +1,6 @@
 ﻿using GildedRoseKata;
-using GildedRoseKata.Models;
-using System;
 using System.Collections.Generic;
 using Xunit;
-using ValueType = GildedRoseKata.RuleType;
 
 namespace GildedRoseTests;
 
@@ -198,6 +195,9 @@ public class GildedRoseTests
 
     [Theory]
     [InlineData(7)]
+    [InlineData(6)]
+    [InlineData(5)]
+    [InlineData(4)]
     [InlineData(3)]
     public void BackStagePassesQualityIncreasesBy3Between7And3DaysWithinSellIn(int sellIn)
     {
@@ -277,6 +277,26 @@ public class GildedRoseTests
         // Assert
         Assert.Equal(sellIn - daysPassed, item.SellIn);
         Assert.Equal(quality - daysPassed * 2, item.Quality);
+    }
+
+    [Fact]
+    public void ConjuredItemsDontResultInNegativeQuality()
+    {
+        // Arrange
+        int sellIn = 1;
+        int quality = 0;
+        int daysPassed = 1;
+
+        Item item = new Item { Name = "Conjured", SellIn = sellIn, Quality = quality };
+        List<Item> items = new List<Item> { item };
+        GildedRoseService app = new GildedRoseService(daysPassed, items);
+
+        // Act
+        app.Run();
+
+        // Assert
+        Assert.Equal(sellIn - daysPassed, item.SellIn);
+        Assert.Equal(quality, item.Quality);
     }
 
     [Theory]

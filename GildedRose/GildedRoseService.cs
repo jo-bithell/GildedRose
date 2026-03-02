@@ -1,6 +1,6 @@
-﻿using GildedRoseKata.Models;
+﻿using GildedRoseKata.Enums;
+using GildedRoseKata.Models;
 using Spectre.Console;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -54,46 +54,31 @@ public class GildedRoseService
 
     public void Run()
     {
-        var table = SetUpTable();
+        var table = ConsoleHelper.SetUpConsoleTable(_items);
 
         for (var day = 0; day < _days; day++)
         {
-            var row = new List<string> { ( day + 1 ).ToString() };
+            var row = ConsoleHelper.GetRow(day);
 
             foreach (var item in _items)
             {
                 item.Quality = GetQuality(item);
                 item.SellIn = GetSellIn(item);
 
-                row.Add($"Q:{item.Quality}\nS:{item.SellIn}");
+                ConsoleHelper.AddItemInfoToRow(item, row);
             }
 
-            table.AddRow(row.ToArray());
+            ConsoleHelper.AddRowToTable(table, row);
         }
 
         AnsiConsole.Write(table);
-    }
-
-    private Table SetUpTable()
-    {
-        var table = new Table();
-        table.Border = TableBorder.Rounded;
-        table.ShowRowSeparators = true;
-
-        table.AddColumn("Day");
-
-        foreach (var item in _items)
-        {
-            table.AddColumn(item.Name);
-        }
-
-        return table;
     }
 
     private int GetQuality(Item item)
     {
         var rules = GetRulesForValueType(item, RuleType.Quality);
         var quality = ApplyRulesToValue(item.Quality, rules);
+
         return ApplyQualityConstraints(_maxQuality, quality);
     }
 
@@ -101,6 +86,7 @@ public class GildedRoseService
     {
         var rules = GetRulesForValueType(item, RuleType.SellIn);
         var sellIn = ApplyRulesToValue(item.SellIn, rules);
+
         return sellIn;
     }
 
@@ -108,13 +94,13 @@ public class GildedRoseService
     {
         var rules = GetRulesForItem(item.Name, ruleType);
         var applicableRules = GetApplicableRules(item.SellIn, rules, ruleType);
+
         return applicableRules;
     }
 
     private int ApplyRulesToValue(int value, List<ItemRule> qualityRules)
     {
-        int increment = 0;
-        increment = ApplyGrowthFunctions(qualityRules.Where(o => o.GrowthFunctionLevel == GrowthFunctionLevel.Increment).ToList(), increment);
+        int increment = ApplyGrowthFunctions(qualityRules.Where(o => o.GrowthFunctionLevel == GrowthFunctionLevel.Increment).ToList(), 0);
         value = ApplyGrowthFunctions(qualityRules.Where(o => o.GrowthFunctionLevel == GrowthFunctionLevel.TotalValue).ToList(), value);
 
         return value + increment;
@@ -148,14 +134,14 @@ public class GildedRoseService
 
     private bool HasSpecialRulesForValueType(List<KeyValuePair<string, List<ItemRule>>> specialItemRules, RuleType ruleType)
     {
-        return specialItemRules.Any(kvp => kvp.Value.Any(rule => rule.ValueType == ruleType));
+        return specialItemRules.Any(kvp => kvp.Value.Any(rule => rule.RuleType == ruleType));
     }
 
     private void AddSpecialItemRules(List<ItemRule> itemRules, List<KeyValuePair<string, List<ItemRule>>> specialItemRules, RuleType ruleType)
     {
         foreach (var kvp in specialItemRules)
         {
-            itemRules.AddRange(kvp.Value.Where(rule => rule.ValueType == ruleType));
+            itemRules.AddRange(kvp.Value.Where(rule => rule.RuleType == ruleType));
         }
     }
 
@@ -169,7 +155,7 @@ public class GildedRoseService
     {
         var applicableRules = new List<ItemRule>();
 
-        foreach (var rule in rules.Where(o => o.ValueType == ruleType))
+        foreach (var rule in rules.Where(o => o.RuleType == ruleType))
         {
             if (rule.ApplicabilityFunction(sellIn))
             {
@@ -204,22 +190,4 @@ public class GildedRoseService
         else
             return quality;
     }
-}
-
-public enum CalculationType
-{
-    Additive = 0,
-    Multiplicative
-}
-
-public enum GrowthFunctionLevel
-{
-    Increment = 0,
-    TotalValue
-}
-
-public enum RuleType
-{
-    Quality = 0,
-    SellIn
 }
